@@ -52,7 +52,7 @@ python3 scripts/run_refresh_replay.py \
 
 - Built on the Signalpost challenge reference agent.
 - Registry data: Enhetsregisteret, NLOD licence.
-- The web demo code is on the `showcase-v2` branch.
+- The web demo code is in `web/`.
 
 📚 The earlier, longer notes are in [docs/README_original.md](docs/README_original.md).
 
