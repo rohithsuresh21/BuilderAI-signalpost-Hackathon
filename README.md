@@ -1,115 +1,67 @@
-# Signalpost reference agent
+<div align="center">
 
-This is a runnable starting point for the Signalpost company-research challenge. It is intentionally a solid baseline, not a winning submission.
+<img width="100%" alt="Signalpost" src="https://capsule-render.vercel.app/api?type=waving&color=0:14233b,100:c4123c&height=220&section=header&text=Signalpost&fontSize=48&fontColor=ffffff&animation=fadeIn&fontAlignY=36&desc=Norwegian%20company%20research%20where%20every%20fact%20has%20a%20source&descSize=17&descAlignY=58"/>
 
-The public universe contains 411,160 eligible companies. Run the starter on 100 companies before submitting. Larger local tests, including 1,000 or more companies, are encouraged but their precomputed profiles are not submitted or scored.
+<img alt="Facts you can trace / Official registry first / No silent drops" src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=20&pause=900&color=c4123c&center=true&vCenter=true&width=700&lines=Facts+you+can+trace;Official+registry+first;No+silent+drops"/>
 
-## What it already does
+![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white) ![Bronnoysund API](https://img.shields.io/badge/Bronnoysund%20API-C4123C?style=for-the-badge&logo=databricks&logoColor=white) ![JSONL](https://img.shields.io/badge/JSONL-334155?style=for-the-badge&logo=json&logoColor=white)
 
-- reads a batch of Norwegian organisation numbers;
-- anchors identity in the Brønnøysund bulk registry;
-- fetches official financials, roles, group links and registered workplaces;
-- visits the registry-listed website and rejects weak entity matches;
-- emits one terminal JSONL envelope per input;
-- records sources, retrieval times, content hashes, request counts and latency;
-- supports checkpoint/resume and a deterministic refresh replay;
-- includes examples for external-footprint discovery and an evidence-bounded research agent.
+### [🚀 Open the live demo](https://signalpost-showcase.vercel.app)
 
-## First run: try one saved example
+<a href="https://signalpost-showcase.vercel.app"><img width="92%" alt="Screenshot of the Signalpost web demo" src="docs/showcase/hero.jpg"/></a>
 
-Requires Python 3.12+. Open a terminal inside this extracted folder.
+</div>
 
-Before downloading company data or running a full crawl, try the bundled public
-sample. It uses saved responses: no API key, registry download or live web requests.
+---
+
+## ✨ What it does
+
+Give it Norwegian organisation numbers and it returns company profiles stamped with where and when each fact was read. The web demo covers the live registry step.
+
+| | Feature | Detail |
+|:-:|---|---|
+| 🏛️ | **Registry anchored** | Identity comes from the Brønnøysund registry |
+| 🧾 | **Evidence kept** | Sources, retrieval times and content hashes |
+| 🔁 | **Refresh** | Replays show what changed between runs |
+
+## 🧭 How it works
+
+```mermaid
+flowchart LR
+  A[Organisation numbers] --> B[Official registry]
+  B --> C[Financials, roles, workplaces]
+  B --> D[Company website check]
+  C --> E[Identity gate]
+  D --> E
+  E --> F[JSONL with sources]
+```
+
+
+
+## ⚡ Run it
 
 ```bash
+git clone https://github.com/rohithsuresh21/BuilderAI-signalpost-Hackathon.git
+cd BuilderAI-signalpost-Hackathon
 python3 scripts/run_refresh_replay.py \
   --manifest tests/fixtures/refresh-snapshots.json \
   --output out/refresh-demo.json
 ```
 
-Open `out/refresh-demo.json`. The `events` list shows what changed between two
-versions of one company profile and the source evidence for each change. The sample
-should find two expected changes, no false changes, and no extra changes when the
-same data is checked again.
+## 🔍 Good to know
 
-The report's `qualification_passed` field refers only to this public sample check.
-It does not qualify an entry for the competition or prove live information coverage.
-The printed request counts are reads from saved responses, not network calls.
+- Built on the Signalpost challenge reference agent.
+- Registry data: Enhetsregisteret, NLOD licence.
+- The web demo code is on the `showcase-v2` branch.
 
-## Next: research live companies
+📚 The earlier, longer notes are in [docs/README_original.md](docs/README_original.md).
 
-Requires Python 3.12+ and `uv`. This step downloads data and makes live requests.
-The manifest selector can create a local test batch of any size. Use 100 rows for the recommended smoke test before trying a larger batch.
+---
 
-```bash
-uv sync
-curl -L 'https://data.brreg.no/enhetsregisteret/api/enheter/lastned/csv' -o brreg-enheter.csv
-curl -L 'https://builderr.ai/signalpost-company-universe-2025.jsonl.gz' -o signalpost-universe.jsonl.gz
+<div align="center">
 
-uv run python select_entry_batch.py \
-  --universe signalpost-universe.jsonl.gz \
-  --count 100 \
-  --output entry-companies.jsonl
+Built by **[Rohith M S](https://github.com/rohithsuresh21)** · IIT Indore
 
-# Use the 100-company batch as your smoke test.
-cp entry-companies.jsonl smoke-companies.jsonl
+<img width="100%" alt="" src="https://capsule-render.vercel.app/api?type=waving&color=0:c4123c,100:14233b&height=100&section=footer"/>
 
-uv run python scripts/run_competition_batch.py \
-  --organisations smoke-companies.jsonl \
-  --bulk brreg-enheter.csv \
-  --profiles-output out/smoke-profiles.jsonl \
-  --output out/smoke-envelopes.jsonl \
-  --report out/smoke-report.json \
-  --run-id smoke-001 \
-  --expected-count 100
-
-# You may test at larger scale locally, but Builderr supplies the official batch for scoring.
-uv run python scripts/run_competition_batch.py \
-  --organisations entry-companies.jsonl \
-  --bulk brreg-enheter.csv \
-  --profiles-output out/profiles.jsonl \
-  --output out/envelopes.jsonl \
-  --report out/run-report.json \
-  --run-id local-001 \
-  --expected-count 1000
-
-uv run --with pytest pytest -q
-```
-
-The published archive was clean-room verified on August 24, 2026: 104 tests and 5 subtests passed, followed by a one-company live BRREG smoke run with one terminal envelope, five requests and zero silent drops.
-
-Increase `--count` and `--expected-count` together for a larger local test. The 100-row smoke test above is practice only; Builderr supplies the companies for every official run.
-
-## The improvement loop
-
-1. Treat the organisation number as the anchor.
-2. Generate site/profile candidates from official data, the company site, lawful search providers and named people.
-3. Save every candidate and the evidence for or against it.
-4. Publish only exact-entity matches. Parent, brand, franchise and similarly named companies are not exact.
-5. Crawl static HTML first. Escalate to a browser only when a deterministic completeness check fails.
-6. Measure added supported coverage, wrong-company claims, runtime, requests and cost.
-7. Promote a strategy only when it improves coverage without weakening the accuracy gates.
-8. Freeze strategies and thresholds before the daily evaluation run.
-
-The strongest differentiator is external evidence that remains exact and auditable: official company pages, company-owned profiles, jobs, dated activity, ratings/reviews and permitted public signals. Do not trade accuracy for volume.
-
-## Important source rule
-
-Open-source code does not grant permission to scrape a platform. Follow each source's terms, robots policy, rate limits and licence. LinkedIn, Meta and Indeed are useful identity/discovery targets, but direct automated collection may be restricted. Use permitted APIs, licensed providers, company-owned outbound links, or return `blocked`/`not_available`.
-
-Read `docs/competition-control-loop.md`, `docs/external-connectors.md` and the public source policy before adding connectors.
-
-## Submission contract
-
-Submit a repository with:
-
-- a 100-company smoke-test result or report;
-- one documented command that accepts a JSONL batch of organisation numbers;
-- exactly one terminal envelope per input;
-- pinned dependencies and reproducible setup;
-- a previous-snapshot input and material-change output;
-- a machine-readable run report with runtime, request count and third-party cost;
-- declared models, APIs, licences and source-rights assumptions.
-
-Email the repository URL, run command, models/APIs and expected cost per 100-company run to `submit@builderr.ai`.
+</div>
