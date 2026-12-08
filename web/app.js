@@ -1,5 +1,5 @@
 import {hero} from './hero.js';
-hero((T,g)=>{const N=26,m=new T.InstancedMesh(new T.BoxGeometry(.5,1,.5),new T.MeshNormalMaterial({transparent:true,opacity:.8}),N*N),d=new T.Object3D();g.add(m);
+hero((T,g)=>{const N=26,m=new T.InstancedMesh(new T.BoxGeometry(.5,1,.5),new T.MeshNormalMaterial(),N*N),d=new T.Object3D();g.add(m);
 return(t,mx)=>{for(let i=0;i<N*N;i++){const x=i%N-N/2,z=(i/N|0)-N/2,h=.3+Math.max(0,Math.sin(x*.45+t)+Math.cos(z*.4+t*.7))*2;d.position.set(x*.65,h/2-4,z*.65);d.scale.y=h;d.updateMatrix();m.setMatrixAt(i,d.matrix)}m.instanceMatrix.needsUpdate=true;g.rotation.set(.45,t*.08+mx,0)}});
 const $=id=>document.getElementById(id);let results=[];
 const el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
